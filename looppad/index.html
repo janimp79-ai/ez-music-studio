@@ -1,0 +1,281 @@
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>LoopPad DJ</title>
+<meta name="theme-color" content="#101115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LoopPad">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#fafafa;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;user-select:none;-webkit-user-select:none}main{width:min(1120px,93%);margin:auto;padding:22px 0}
+header,.row,button,.tools,.tempo,.grid small{display:flex;align-items:center;gap:12px}header,.row,.grid small{justify-content:space-between}
+button,select{font:inherit;font-weight:600;cursor:pointer;background:#26282f;border:1px solid #373941;color:inherit;border-radius:13px;justify-content:center;min-height:46px;padding:0 16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}button:disabled,select:disabled{opacity:.5}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}strong{font-size:29px;letter-spacing:-1.3px}strong svg{color:#85f3c5;width:39px;height:39px;stroke-width:2.5}
+#deck{margin-top:22px;background:#1c1e24;border:1px solid #31333b;border-radius:21px;padding:18px;gap:24px}
+#play{background:#87f4c4;color:#101812;width:143px;height:62px;font-size:19px;border:0;border-radius:15px}#play svg{fill:currentColor}
+.tempo button,header button:last-child,#mix{width:46px;padding:0}.tempo b{font-size:24px;font-variant-numeric:tabular-nums;width:55px;text-align:center}em{display:block;color:#a6a8b4;font:bold 11px Arial;letter-spacing:1.4px}
+#timeline{flex:1}#ticks{display:flex;gap:4px;margin-top:10px}i{height:12px;border-radius:3px;background:#41434c;flex:1}i:nth-child(4n+1){background:#646774}i.lit{background:#87f4c4}
+h2{font-size:21px;letter-spacing:-.6px;margin:0}.heading{margin:22px 0 12px;min-height:36px}small,#status{color:#acafbd;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid button{border-radius:20px;position:relative;overflow:hidden}
+.inst{height:clamp(125px,18vh,182px);display:block;text-align:left;color:var(--c);background:color-mix(in srgb,var(--c) 11%,#17181e);border-color:color-mix(in srgb,var(--c) 36%,#17181e);padding:16px 19px;font-size:20px}
+.inst.on{background:var(--c);color:#17181b}.wave{display:block;width:100%;height:48%;margin-top:12px;stroke:none;fill:currentColor}
+.switch{width:38px;border-radius:20px;padding:3px;background:#ffffff24}.switch:after{content:'';display:block;width:16px;height:16px;background:currentColor;border-radius:50%}.on .switch{background:#181920}.on .switch:after{margin-left:auto;background:var(--c)}
+#tracks{grid-template-columns:repeat(3,1fr)}.pad{height:clamp(126px,19vh,200px);background:#202228;flex-direction:column;gap:9px;font-size:16px}.pad small{position:absolute;top:14px;left:17px;font:600 14px monospace;color:#9396a4}
+.circle{width:58px;height:58px;border:1px solid #ff7c8355;border-radius:50%;display:grid;place-items:center;background:#ff797f12;color:#ff838b}.circle svg{width:27px;height:27px}.record .circle{background:#ff717c;color:#18191f}.active{border-color:#87f4c4;background:#19302b;color:#87f4c4}.pad .wave{height:42%;width:73%}select{font-size:15px;background:#24262d;padding:0 11px}footer{margin-top:17px;display:flex;align-items:center;gap:9px;color:#abadba}
+dialog{background:#202228;color:white;border:1px solid #444651;border-radius:20px;width:min(460px,94%);line-height:1.5}dialog::backdrop{background:#08090bc9}dialog .row{margin-bottom:10px}input{accent-color:#87f4c4;width:43%}dialog label{flex:1}#status{line-height:1.5}
+@media(max-width:750px){#deck{flex-wrap:wrap;gap:12px}#timeline{order:3;flex-basis:100%}.grid{gap:9px;grid-template-columns:repeat(2,1fr)}.inst{height:116px;font-size:17px;padding:12px}#tracks{grid-template-columns:repeat(2,1fr)}#save span,.heading small{display:none}.tools,.tempo{gap:6px}#play{width:107px;height:50px;font-size:16px}#deck{padding:10px}strong{font-size:23px}.pad small{left:10px;top:10px}.pad{height:125px}#save{padding:0;width:46px}}
+@media(min-width:751px) and (max-height:840px){main{padding:12px 0}#deck{margin-top:12px;padding:12px}.heading{margin:12px 0 8px}.pad{height:17vh;min-height:110px}.inst{height:16vh;min-height:105px}footer{margin-top:10px}}
+#band>div{min-width:0}
+#band button,#band select{width:100%}
+#band select{display:block;margin-top:6px;border-radius:12px;min-height:44px;font-size:16px}
+#shuffle{min-height:44px;font-size:15px;gap:8px}
+@media(min-width:751px) and (max-height:840px){.inst{height:14vh;padding:10px 15px}.pad{height:16vh}.heading{margin:8px 0}.wave{margin-top:7px}}
+</style><link rel="stylesheet" href="dj.css">
+<main><header><strong class="tools"><span id="logo"></span>LoopPad</strong><div class="tools"><button id="take" aria-label="Aloita tai lopeta esityksen tallennus">Esitys</button><button id="save" aria-label="Vie WAV"><span>Vie WAV</span></button><button id="mix" aria-label="Mikseri"></button><button id="help" aria-label="Ohje">?</button></div></header>
+<section id="deck" class="row"><button id="play"></button><div id="timeline"><div class="row"><em id="bar"></em><em>4 / 4</em></div><div id="ticks"></div></div><div class="tempo"><button id="minus" aria-label="Hidasta">−</button><b><span id="speed">100</span><em>BPM</em></b><button id="plus" aria-label="Nopeuta">+</button></div></section>
+<div id="performance">
+ <section id="turn" aria-label="DJ-levy">
+  <button id="vinyl" aria-label="Pyöritä levyä tai käytä nuolinäppäimiä" aria-describedby="hint">
+   <span id="rotor"><span id="sticker"><svg viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/></svg><b>LoopPad</b></span></span>
+  </button>
+  <span id="hint">Pyöritä levyä sormella</span>
+ </section>
+ <div id="console">
+  <div class="row heading"><h2>Taustat</h2><button id="shuffle">Arvo kuviot</button></div><div class="grid" id="band"></div>
+  <div class="row heading"><h2>Live-efektit</h2><small>Pidä painettuna</small></div>
+  <div id="effects"></div>
+ </div>
+</div>
+<div class="row heading"><h2>Omat raidat</h2><select id="bars" aria-label="Loopin pituus"><option value="1">1 tahti</option><option value="2" selected>2 tahtia</option><option value="4">4 tahtia</option><option value="8">8 tahtia</option></select></div><div id="tracks" class="grid"></div>
+<footer><button hidden id="previous">Viimeisin esitys</button><span id="phones"></span><span id="status" role="status">Käytä kuulokkeita, jotta tausta ei tallennu mikrofonista.</span></footer></main>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button onclick="this.closest('dialog').close()">Sulje</button></div><div id="content"></div></dialog>
+<script src="deck.js"></script><script>
+const $=id=>document.getElementById(id),icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+$('logo').innerHTML=icon('M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6')
+$('phones').innerHTML=icon('M3 16v-4a9 9 0 0118 0v4M3 14h4v7H5q-2 0-2-2zM21 14h-4v7h2q2 0 2-2z')
+$('save').insertAdjacentHTML('afterbegin',icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'))
+$('mix').innerHTML=icon('M5 3v8m0 4v6m7-18v3m0 4v11m7-18v10m0 4v4M2 11h6v4H2zM9 6h6v4H9zM16 13h6v4h-6z')
+const names=['Rummut','Basso','Piano','Syntikka',...Array.from({length:6},(_,i)=>'Raita '+(i+1))],colors=['#ffaf78','#b49aff','#7fcbff','#ff94c9'],on=[true,true,false,false],vol=names.map((_,k)=>k===1?1:.8),data=[],locked=[false,false,false,false]
+let ctx,bpm=100,start=null,rec=null,stream,processor,source
+const rate=44100,lengthOfLoop=()=>Math.round(rate*240*+$('bars').value/bpm),duration=()=>lengthOfLoop()/rate
+function wave(a){
+let html=''
+for(let i=0;i<56;i++){
+let peak=0
+for(let j=Math.floor(i*a.length/56);j<(i+1)*a.length/56;j+=6)peak=Math.max(peak,Math.abs(a[j]))
+let h=Math.min(48,3+peak*100)
+html+='<rect x="'+i*5+'" y="'+(50-h)/2+'" width="3" height="'+h+'" rx="1.5"/>'
+}return '<svg class="wave" viewBox="0 0 280 50" preserveAspectRatio="none">'+html+'</svg>'
+}
+const choices=[
+ ['Boom bap','House','Trap','Funk','Reggaeton','Breakbeat'],
+ ['Pomppu','Disco','Pitkät sävelet','Funk','Takapotku','Kävelybasso'],
+ ['Synkoopit','Tasaiskut','Murtosoinnut','Vastaiskut','Balladi','Ragtime'],
+ ['Kipinä','Kaiku','Nousu','Putoilu','Pulssi','Aallot']
+]
+const pattern=[0,0,0,0]
+const drums=[
+ [[0,6,8,11],[4,12],[0,2,4,6,8,10,12,14,15]],
+ [[0,4,8,12],[4,12],[2,6,10,14]],
+ [[0,3,7,10,14],[8],[0,2,4,5,6,7,8,10,12,13,14,15]],
+ [[0,3,6,9,10,14],[4,7,12,15],[0,1,2,4,6,8,9,10,12,14]],
+ [[0,4,8,12],[3,6,11,14],[0,2,6,8,10,14]],
+ [[0,2,7,10,13],[4,9,12],[0,2,3,5,6,8,10,11,13,14,15]]
+]
+// Events use sixteenth-note positions, chord degrees and lengths.
+const bass=[
+ [[0,0,2.8],[3,0,1.6],[6,2,1.6],[8,0,2.8],[11,0,1.6],[14,3,1.6]],
+ [[0,0,1.7],[2,3,1.3],[4,0,1.7],[6,3,1.3],[8,0,1.7],[10,3,1.3],[12,2,1.5],[14,3,1.4]],
+ [[0,0,7.8],[8,0,5.7],[14,2,1.9]],
+ [[0,0,1.5],[2,3,.8],[3,2,.8],[5,0,2],[7,1,.8],[9,0,1.4],[11,3,.9],[12,2,1.4],[15,1,.8]],
+ [[2,0,1.8],[6,0,1.8],[10,2,1.8],[14,0,1.8]],
+ [[0,0,3.8],[4,1,3.8],[8,2,3.8],[12,3,3.7]]
+]
+const piano=[[0,6,10],[0,4,8,12],[0,2,4,6,8,10,12,14],[2,6,10,14],[0,8],[0,3,6,9,12,14]]
+const lead=[
+ [[1,3,5,7,9,11,13,15],[0,2,1,3,2,1,4,2]],
+ [[0,3,6,10,13],[2,2,1,0,0]],
+ [[0,2,4,6,8,10,12,14],[0,1,2,3,1,2,3,4]],
+ [[0,4,7,10,12],[4,3,2,1,0]],
+ [[0,1,3,6,8,9,11,14],[0,0,2,0,1,1,3,2]],
+ [[0,5,8,11,14],[1,2,3,2,1]]
+]
+function synth(only=-1){
+const n=lengthOfLoop(),step=n/(16*+$('bars').value)
+for(let k=0;k<4;k++)if(only<0||only===k)data[k]=new Float32Array(n)
+for(let s=0;s<n/step-.01;s++){
+let p=s%16,chord=Math.floor(s/16)%4,root=[45,41,48,43][chord],third=chord===0?3:4
+function note(track,key,len,level,type){
+if(only>=0&&track!==only)return
+let hz=440*2**((key-69)/12),m=Math.floor(len*step)
+for(let j=0;j<m;j++){
+let t=j/rate,x=t*6.283185*hz,sin=Math.sin
+let v=type===1?sin(330*t+9*(1-Math.exp(-45*t)))*Math.exp(-12*t):
+type===2?(Math.random()*2-1)*Math.exp(-32*t):
+type===3?(.76*sin(x)+.57*sin(2*x)+.33*sin(3*x)+.18*sin(4*x)+.09*sin(5*x)):
+type===4?sin(x)+.32*sin(2.003*x)+.13*sin(3*x):
+sin(x)+.4*sin(1.007*x)+.15*sin(3*x)
+data[track][(Math.round(s*step)+j)%n]+=level*v*Math.min(1,(j+1)/(track?170:8),(m-j)/180)*Math.exp(-(track===1?1.1:track===2?4:track===3?8:0)*t)
+}}
+const [kick,snare,hat]=drums[pattern[0]],degrees=[0,third,7,12,14]
+if(kick.includes(p))note(0,0,3,.48,1)
+if(snare.includes(p))note(0,0,2,p%4?.24:.34,2)
+if(hat.includes(p))note(0,0,pattern[0]===1?.9:.33,p%4?.13:.07,2)
+for(let [pos,d,len] of bass[pattern[1]])if(pos===p)note(1,root+degrees[d],len,.32,3)
+const style=pattern[2]
+if(piano[style].includes(p)){
+ if(style===2)note(2,root+12+degrees[[0,1,2,3,4,3,2,1][p/2]],3,.19,4)
+ else for(let d of [0,third,7,14])note(2,root+12+d,[4,3,0,1.5,8,2][style],.088,4)
+}
+let [pos,melody]=lead[pattern[3]],idx=pos.indexOf(p)
+if(idx>=0)note(3,root+24+degrees[melody[idx]],pattern[3]===5?3.5:1.8,pattern[3]===1&&idx%2?.075:.145,5)
+}}
+function switchPatterns(keys){
+ for(let k of keys)synth(k)
+ if(start!==null)keys.forEach(sound)
+ draw()
+}
+$('shuffle').onclick=()=>{
+ const keys=[0,1,2,3].filter(k=>!locked[k])
+ for(let k of keys){
+  const count=choices[k].length
+  pattern[k]=(pattern[k]+1+Math.floor(Math.random()*(count-1)))%count
+  $('pattern'+k).selectedIndex=pattern[k]
+ }
+ switchPatterns(keys)
+}
+function say(t){$('status').textContent=t}
+function draw(){
+$('play').innerHTML=start===null?icon('M6 4v16l14-8z')+'Soita':icon('M5 5h14v14H5z')+'Seis'
+$('speed').textContent=bpm
+$('bars').disabled=!!rec||data.slice(4).some(Boolean)
+$('minus').disabled=!!rec||bpm<=60
+$('plus').disabled=!!rec||bpm>=180
+names.forEach((name,k)=>{
+let b=$('b'+k)
+if(k<4){
+b.className='inst'+(on[k]?' on':'')
+b.innerHTML='<div class="row">'+name+'<div class="switch"></div></div>'+wave(data[k])
+}else{
+let busy=rec?.k===k
+b.className='pad'+(busy?' record':data[k]&&on[k]?' active':'')
+b.innerHTML='<small>0'+(k-3)+'</small>'+(data[k]?wave(data[k])+(on[k]?'Päällä':'Mykistetty'):'<span class="circle">'+icon('M9 5a3 3 0 016 0v7a3 3 0 01-6 0zM5 11v1a7 7 0 0014 0v-1M12 19v3')+'</span><span id="label'+k+'">'+(busy?'Peruuta':'Äänitä')+'</span>')
+}
+b.setAttribute('aria-label',name+' '+b.innerText)
+b.setAttribute('aria-pressed',!!on[k])
+})
+}
+function cancel(){
+processor?.disconnect();source?.disconnect();stream?.getTracks().forEach(t=>t.stop())
+processor=source=stream=rec=null
+}
+async function record(k){
+if(rec){if(rec.k===k){cancel();say('Äänitys peruttu.');draw()}return}
+unlock()
+let r=rec={k};draw();say('Salli mikrofonin käyttö äänitystä varten.')
+try{
+let input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+if(rec!==r){input.getTracks().forEach(t=>t.stop());return}
+stream=input
+await ctx.resume()
+if(rec!==r)return
+if(start===null)run()
+let bar=duration()/+$('bars').value
+r.at=start+Math.ceil((ctx.currentTime+.35-start)/bar)*bar
+let a=new Float32Array(lengthOfLoop())
+source=ctx.createMediaStreamSource(stream)
+processor=ctx.createScriptProcessor(1024,1,1)
+processor.onaudioprocess=e=>{
+if(rec!==r)return
+let block=e.inputBuffer.getChannelData(0),scale=ctx.sampleRate/rate
+let pos=Math.round(((e.playbackTime||ctx.currentTime)-1024/ctx.sampleRate-r.at)*rate)
+if(!Number.isFinite(pos))return
+for(let j=Math.max(0,-pos);j<block.length/scale&&pos+j<a.length;j++)a[pos+j]=block[Math.floor(j*scale)]
+if(pos+block.length/scale>=a.length){
+cancel();data[k]=a;on[k]=true
+sound(k);draw();say('Raita tallennettu tähän istuntoon. Napauta mykistääksesi.')
+}}
+source.connect(processor);processor.connect(ctx.destination)
+say('Voit perua äänityksen napauttamalla samaa painiketta.')
+}catch(err){if(rec===r){cancel();draw();say('Mikrofoni ei ole käytettävissä. Avaa sivu Safarissa ja salli mikrofonin käyttö.')}}}
+names.forEach((name,k)=>{
+let b=document.createElement('button');b.id='b'+k;b.style.setProperty('--c',colors[k]||'')
+if(k<4){
+ const box=document.createElement('div'),select=document.createElement('select')
+ select.id='pattern'+k
+ select.setAttribute('aria-label',name+' – valitse kuvio')
+ choices[k].forEach(label=>select.add(new Option(label)))
+ select.onchange=()=>{
+  pattern[k]=select.selectedIndex
+  on[k]=true
+  switchPatterns([k])
+ }
+ const lock=document.createElement('button'),picker=document.createElement('div')
+ lock.className='lock'
+ picker.className='picker'
+ function updateLock(){
+  lock.innerHTML=icon((locked[k]?'M7 10V7a5 5 0 0 1 10 0v3':'M7 10V7a5 5 0 0 1 10 0')+'M5 10h14v11H5zM12 14v3')
+  lock.setAttribute('aria-pressed',locked[k])
+  lock.setAttribute('aria-label',name+' – lukitse kuvio arvonnassa')
+  $('shuffle').disabled=locked.every(Boolean)
+ }
+ lock.onclick=()=>{locked[k]=!locked[k];updateLock()}
+ updateLock()
+ picker.append(select,lock)
+ box.append(b,picker)
+ $('band').append(box)
+}else $('tracks').append(b)
+b.onclick=()=>{
+if(!data[k])return record(k)
+on[k]=!on[k];gain(k);draw()
+}})
+$('play').onclick=()=>start===null?run():stop()
+function change(delta){
+let playing=start!==null
+if(playing)stop(true)
+bpm+=delta;synth();draw()
+if(playing)run()
+if(data.slice(4).some(Boolean))say('Tempo muuttaa myös omien raitojen sävelkorkeutta.')
+}
+$('bars').onchange=()=>change(0)
+$('minus').onclick=()=>change(-1);$('plus').onclick=()=>change(1)
+$('ticks').innerHTML='<i></i>'.repeat(16)
+let last=''
+function frame(){
+animateDJ()
+let now=ctx?.currentTime||0,beat=60/bpm,t=start===null?0:Math.max(0,now-start)%duration()/beat
+let key=Math.floor(t*4)+'/'+$('bars').value+'/'+(start===null)
+if(last!==key){
+last=key;$('bar').textContent='TAHTI '+(1+Math.floor(t/4))+' / '+$('bars').value
+Array.from($('ticks').children).forEach((el,j)=>el.classList.toggle('lit',start!==null&&j<=Math.floor(t*4)%16))
+}
+if(rec?.at!=null){
+let diff=rec.at-now
+$('label'+rec.k).textContent=diff>0?'Alkaa · '+Math.ceil(diff/beat):'Äänittää · '+Math.max(0,Math.ceil((duration()+diff)/beat))
+}
+requestAnimationFrame(frame)}
+function show(title,html){$('title').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
+$('help').onclick=()=>show('Näin soitat','<p>Pyöritä levyä sormella eteen tai taakse. Kun päästät irti, musiikki jatkuu alkuperäisessä tahdissa. Kokeile samalla pitää efektipainiketta pohjassa.</p><p>Punainen Esitys-painike aloittaa ja lopettaa koko miksauksen tallennuksen. Myös levyn liikkeet ja efektit kuuluvat tallenteessa. Mikrofoni kuuluu vasta, kun äänitetty raita soi. Lataa WAV ennen uutta esitystä.</p><p>Valitse loopin pituus ja tempo. Paina Soita. Vaihda kuviota soittimen alla olevasta valikosta. Valinta kytkee soittimen päälle. Lukko suojaa kuviota arvonnalta. Arvo kuviot säilyttää mykistykset. Jokainen tahti on neljä iskua.</p><p>Käytä kuulokkeita. Paina Äänitä ja salli mikrofoni. Odota laskenta ja soita, kun näet tekstin Äänittää. Raita alkaa toistua automaattisesti. Napauta raitaa mykistääksesi sen.</p><p>Mikseristä voit säätää tasoja ja poistaa otoksia. Loopin pituus lukittuu ensimmäisen äänityksen jälkeen. Tempon vaihto muuttaa tallenteiden sävelkorkeutta ja aloittaa toiston alusta.</p><p>Pidä sivu auki. Vie WAV tallentaa yhden kierroksen päällä olevista raidoista. Sivun lataaminen uudelleen tyhjentää raidat.</p>')
+$('mix').onclick=()=>{
+show('Mikseri','')
+data.forEach((a,k)=>{
+if(!a)return
+let d=document.createElement('div');d.className='row'
+d.innerHTML='<label for="v'+k+'">'+names[k]+'</label><input id="v'+k+'" type="range" min="0" max="1.5" step=".01" value="'+vol[k]+'">'+(k>=4?'<button>Poista</button>':'')
+d.querySelector('input').oninput=e=>{vol[k]=+e.target.value;gain(k)}
+if(k>=4)d.querySelector('button').onclick=()=>{
+if(!confirm('Poistetaanko '+names[k]+'?'))return
+data[k]=null;on[k]=false;if(start!==null)sound(k);d.remove();draw()
+}
+$('content').append(d)
+})}
+$('save').onclick=()=>{
+if(!data.some((a,k)=>a&&on[k]))return say('Kytke vähintään yksi raita päälle.')
+let n=lengthOfLoop(),mix=new Float32Array(n),v=new DataView(new ArrayBuffer(2*n))
+data.forEach((a,k)=>{if(a&&on[k])for(let i=0;i<n;i++)mix[i]+=vol[k]*a[Math.floor(i*a.length/n)]})
+let peak=mix.reduce((p,x)=>Math.max(p,Math.abs(x)),1)
+mix.forEach((x,i)=>v.setInt16(2*i,32767*x/peak,true))
+let link=document.createElement('a');link.download='LoopPad-'+bpm+'.wav';link.href=URL.createObjectURL(new Blob([makeHeader(n,rate),v],{type:'audio/wav'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+</script><script src="dj.js"></script><script>
+synth();draw();frame()
+</script></html>
